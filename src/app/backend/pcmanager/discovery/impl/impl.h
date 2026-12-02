@@ -26,7 +26,9 @@
 typedef struct discovery_task_t {
     struct discovery_t *discovery;
     SDL_mutex *lock;
+    SDL_Thread *thread;
     bool stop;
+    bool finished;
 } discovery_task_t;
 
 int discovery_worker(discovery_task_t *task);
