@@ -11,11 +11,13 @@
 #include "ui/fatal_error.h"
 
 int worker_host_update(worker_context_t *context) {
-    const pclist_t *node = pcmanager_node(context->manager, &context->uuid);
-    if (node == NULL) {
+    PSERVER_DATA server = pclist_server_clone(context->manager, &context->uuid);
+    if (server == NULL) {
         return GS_FAILED;
     }
-    return pcmanager_update_by_host(context, node->server->serverInfo.address, node->server->extPort, true);
+    int ret = pcmanager_update_by_host(context, server->serverInfo.address, server->extPort, true);
+    serverdata_free(server);
+    return ret;
 }
 
 int pcmanager_update_by_host(worker_context_t *context, const char *ip, uint16_t port, bool force) {

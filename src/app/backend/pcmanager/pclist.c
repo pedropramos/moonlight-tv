@@ -183,6 +183,15 @@ pclist_t *pclist_find_by_uuid(pcmanager_t *manager, const uuidstr_t *uuid) {
     return result;
 }
 
+PSERVER_DATA pclist_server_clone(pcmanager_t *manager, const uuidstr_t *uuid) {
+    SDL_assert_release(uuid != NULL);
+    pcmanager_lock(manager);
+    pclist_t *node = pclist_ll_find_by(manager->servers, uuid, pclist_ll_compare_uuid);
+    PSERVER_DATA result = node != NULL && node->server != NULL ? serverdata_clone(node->server) : NULL;
+    pcmanager_unlock(manager);
+    return result;
+}
+
 static int pclist_ll_compare_ip(pclist_t *other, const void *v) {
     SDL_assert_release(v);
     SDL_assert_release(other);

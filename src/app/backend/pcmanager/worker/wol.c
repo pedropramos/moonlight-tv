@@ -10,16 +10,17 @@
 #include <SDL.h>
 
 int worker_wol(worker_context_t *context) {
-    const pclist_t *node = pcmanager_node(context->manager, &context->uuid);
-    if (node == NULL) {
-        pcmanager_unlock(context->manager);
+    // Do not hold a reference to node->server: it can be replaced and freed by
+    // a concurrent PC-manager update while this worker is running.
+    PSERVER_DATA server = pclist_server_clone(context->manager, &context->uuid);
+    if (server == NULL || server->serverInfo.address == NULL) {
+        serverdata_free(server);
         return ENOENT;
     }
-    SERVER_DATA *server = node->server;
     wol_broadcast(server->mac);
     Uint32 timeout = SDL_GetTicks() + 15000;
     GS_CLIENT gs = app_gs_client_new(context->app);
-    int ret;
+    int ret = 0;
     while (!SDL_TICKS_PASSED(SDL_GetTicks(), timeout)) {
         PSERVER_DATA tmpserver = serverdata_new();
         ret = gs_get_status(gs, tmpserver, strdup(server->serverInfo.address), server->extPort, false);
@@ -31,5 +32,6 @@ int worker_wol(worker_context_t *context) {
         SDL_Delay(3000);
     }
     gs_destroy(gs);
+    serverdata_free(server);
     return ret;
 }
