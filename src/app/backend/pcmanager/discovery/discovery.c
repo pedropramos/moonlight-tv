@@ -80,6 +80,9 @@ void discovery_stop(discovery_t *discovery) {
     discovery->task = NULL;
     SDL_UnlockMutex(discovery->lock);
 
+    // Keep the task alive until the worker has been joined. Freeing it from
+    // the worker allowed this stop path to write into reused memory, which
+    // corrupted unrelated allocations (seen as a FreeType cache crash).
     discovery_worker_stop(task);
     discovery_task_destroy(task);
 }
