@@ -28,6 +28,12 @@ void pclist_free(pcmanager_t *manager);
 
 pclist_t *pclist_find_by_uuid(pcmanager_t *manager, const uuidstr_t *uuid);
 
+/**
+ * Clone the SERVER_DATA for a node while holding the pcmanager lock.
+ * The caller owns the returned object and must free it with serverdata_free().
+ */
+PSERVER_DATA pclist_server_clone(pcmanager_t *manager, const uuidstr_t *uuid);
+
 pclist_t *pclist_find_by_ip(pcmanager_t *manager, const char *ip);
 
 pclist_t *pclist_find_by_addr(pcmanager_t *manager, const sockaddr_t *addr);

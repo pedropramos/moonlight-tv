@@ -8,8 +8,11 @@ on:
     branches:
       - '**'
 env:
-  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
-  BUILD_TYPE: Debug
+  # Use RelWithDebInfo for distributed snapshots. Debug builds keep
+  # moonlight-common-c assertions enabled, which turn recoverable host
+  # protocol issues into SIGABRT crashes. Debug symbols are archived by
+  # cmake/PackageWebOS.cmake so crash reports remain useful.
+  BUILD_TYPE: RelWithDebInfo
 
 jobs:
   build:

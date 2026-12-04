@@ -9,12 +9,11 @@
 
 int worker_pairing(worker_context_t *context) {
     pcmanager_t *manager = context->manager;
-    const pclist_t *node = pcmanager_node(manager, &context->uuid);
-    if (node == NULL) {
+    PSERVER_DATA server = pclist_server_clone(manager, &context->uuid);
+    if (server == NULL) {
         return ENOENT;
     }
     GS_CLIENT client = app_gs_client_new(context->app);
-    PSERVER_DATA server = serverdata_clone(node->server);
     gs_set_timeout(client, 60);
     int ret = gs_pair(client, server, context->arg1);
     gs_destroy(client);
